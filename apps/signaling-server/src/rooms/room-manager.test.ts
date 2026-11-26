@@ -164,7 +164,7 @@ describe('RoomManager', () => {
         peerId: join.peerId,
         label: 'Pixel',
         status: 'pending',
-        deviceHint: 'Android phone · Chrome',
+        deviceHint: 'Chrome on Android phone',
       });
       expect(JSON.stringify(request.payload)).not.toContain(join.peerToken);
 

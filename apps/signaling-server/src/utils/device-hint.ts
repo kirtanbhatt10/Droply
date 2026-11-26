@@ -1,6 +1,6 @@
 /**
  * Turns a User-Agent into a coarse, human-friendly hint such as
- * "iPhone · Safari" so the sender can tell devices apart when approving.
+ * "Safari on iPhone" so the sender can tell devices apart when approving.
  * Only the platform family and browser family are kept — no versions.
  */
 export function deviceHintFromUserAgent(userAgent: string | undefined): string {
@@ -39,5 +39,5 @@ export function deviceHintFromUserAgent(userAgent: string | undefined): string {
               ? 'Safari'
               : 'Browser';
 
-  return `${platform} · ${browser}`;
+  return `${browser} on ${platform}`;
 }
