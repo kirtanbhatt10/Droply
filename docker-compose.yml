@@ -1,0 +1,95 @@
+# Droply on a single host.
+#
+#   cp .env.example .env        # then edit WEB_ORIGIN etc.
+#   docker compose up -d --build
+#   → http://localhost:8080 (put HTTPS in front for real use)
+#
+# With automatic HTTPS (needs a public DNS name pointing at this host):
+#   DROPLY_DOMAIN=droply.example.com docker compose --profile https up -d --build
+#
+# With a TURN relay (see docs/deployment.md):
+#   docker compose --profile turn up -d --build
+
+name: droply
+
+services:
+  signaling:
+    build:
+      context: .
+      target: signaling
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3001
+      # Behind the Nginx container, so X-Forwarded-For is trustworthy.
+      TRUST_PROXY: 'true'
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+    expose:
+      - '3001'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    stop_grace_period: 15s
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_PUBLIC_APP_URL: ${VITE_PUBLIC_APP_URL:-}
+    restart: unless-stopped
+    depends_on:
+      signaling:
+        condition: service_healthy
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt: ['no-new-privileges:true']
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [web]
+    environment:
+      # Defaults to localhost (self-signed); set it to your public DNS name.
+      DROPLY_DOMAIN: ${DROPLY_DOMAIN:-localhost}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  coturn:
+    image: coturn/coturn:4.6
+    profiles: [turn]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_REALM: ${DROPLY_DOMAIN:-droply.local}
+    # Refuse to start without a secret instead of running an open relay.
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >-
+        [ -n "$$TURN_SECRET" ] || { echo 'TURN_SECRET is required for the turn profile' >&2; exit 1; };
+        exec turnserver -n --listening-port=3478 --fingerprint --use-auth-secret
+        --static-auth-secret="$$TURN_SECRET" --realm="$$TURN_REALM" --no-cli
+        --no-tlsv1 --no-tlsv1_1 --no-multicast-peers
+        --denied-peer-ip=10.0.0.0-10.255.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255
+        --denied-peer-ip=192.168.0.0-192.168.255.255 --denied-peer-ip=127.0.0.0-127.255.255.255
+        --min-port=49160 --max-port=49200
+
+volumes:
+  caddy-data:
+  caddy-config:
