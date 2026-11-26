@@ -156,15 +156,13 @@ test('rejects an invalid or tampered room link', async ({ page }) => {
 test('cancels a transfer in progress from the receiver', async ({ browser }) => {
   const { sender, receiver, close } = await twoDevices(browser);
   await sender.goto('/');
-  await sender
-    .getByTestId('file-input')
-    .setInputFiles([
-      {
-        name: 'huge.bin',
-        mimeType: 'application/octet-stream',
-        buffer: randomBytes(40 * 1024 * 1024),
-      },
-    ]);
+  await sender.getByTestId('file-input').setInputFiles([
+    {
+      name: 'huge.bin',
+      mimeType: 'application/octet-stream',
+      buffer: randomBytes(40 * 1024 * 1024),
+    },
+  ]);
   const link = await openRoom(sender);
   await receiver.goto(link);
   await receiver.getByTestId('accept-join').click();
@@ -175,5 +173,41 @@ test('cancels a transfer in progress from the receiver', async ({ browser }) => 
   await receiver.getByRole('button', { name: 'Cancel' }).click();
   await expect(card).toHaveAttribute('data-status', 'cancelled');
   await expect(sender.getByTestId('transfer-card')).toHaveAttribute('data-status', 'cancelled');
+  await close();
+});
+
+test('streams a large file with bounded buffering and verifies it', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { sender, receiver, close } = await twoDevices(browser);
+  // Playwright caps in-memory uploads at 50 MB, so write the fixture to disk.
+  const dir = mkdtempSync(path.join(tmpdir(), 'droply-large-'));
+  const file = path.join(dir, 'large.bin');
+  const block = randomBytes(1024 * 1024);
+  const hash = createHash('sha256');
+  const parts: Buffer[] = [];
+  for (let i = 0; i < 160; i++) {
+    const part = Buffer.from(block);
+    part.writeUInt32BE(i, 0); // make every MiB distinct so reordering would be caught
+    parts.push(part);
+    hash.update(part);
+  }
+  writeFileSync(file, Buffer.concat(parts));
+  const expected = hash.digest('hex');
+
+  await sender.goto('/');
+  await sender.getByTestId('file-input').setInputFiles(file);
+  const link = await openRoom(sender);
+  await receiver.goto(link);
+  await receiver.getByTestId('accept-join').click();
+  await sender.getByRole('button', { name: 'Approve and send' }).click();
+
+  await expect(receiver.getByTestId('transfer-card')).toHaveAttribute('data-status', 'completed', {
+    timeout: 150_000,
+  });
+  const [download] = await Promise.all([
+    receiver.waitForEvent('download'),
+    receiver.getByRole('button', { name: 'Download large.bin' }).click(),
+  ]);
+  expect(await downloadedHash(download)).toBe(expected);
   await close();
 });
