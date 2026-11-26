@@ -9,6 +9,8 @@ import { defineConfig, devices } from '@playwright/test';
  * Playwright-managed Chromium (e.g. in sandboxes without browser downloads).
  */
 const chromePath = process.env.PLAYWRIGHT_CHROME_PATH;
+/** Point the suite at an already-running deployment (e.g. the production build). */
+const externalUrl = process.env.E2E_BASE_URL;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -19,7 +21,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: externalUrl ?? 'http://localhost:5173',
     trace: 'retain-on-failure',
     acceptDownloads: true,
   },
@@ -37,19 +39,21 @@ export default defineConfig({
       },
     },
   ],
-  webServer: [
-    {
-      command: 'npm run dev -w @droply/signaling-server',
-      url: 'http://localhost:3001/healthz',
-      reuseExistingServer: !process.env.CI,
-      env: { NODE_ENV: 'development', LOG_LEVEL: 'warn', STUN_URLS: '' },
-      timeout: 60_000,
-    },
-    {
-      command: 'npm run dev -w @droply/web',
-      url: 'http://localhost:5173',
-      reuseExistingServer: !process.env.CI,
-      timeout: 60_000,
-    },
-  ],
+  webServer: externalUrl
+    ? undefined
+    : [
+        {
+          command: 'npm run dev -w @droply/signaling-server',
+          url: 'http://localhost:3001/healthz',
+          reuseExistingServer: !process.env.CI,
+          env: { NODE_ENV: 'development', LOG_LEVEL: 'warn', STUN_URLS: '' },
+          timeout: 60_000,
+        },
+        {
+          command: 'npm run dev -w @droply/web',
+          url: 'http://localhost:5173',
+          reuseExistingServer: !process.env.CI,
+          timeout: 60_000,
+        },
+      ],
 });
