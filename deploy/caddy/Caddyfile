@@ -1,0 +1,8 @@
+# Optional HTTPS front door (docker compose --profile https up).
+# Caddy obtains and renews a Let's Encrypt certificate for DROPLY_DOMAIN and
+# forwards everything to the Nginx web container. WebSockets pass through.
+{$DROPLY_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy web:8080
+}
