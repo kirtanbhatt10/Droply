@@ -1,0 +1,51 @@
+{
+  "name": "droply",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Drop it. Scan it. Send it. Privacy-first, peer-to-peer file sharing between any devices over WebRTC.",
+  "license": "MIT",
+  "type": "module",
+  "author": "kirtanbhatt10",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kirtanbhatt10/droply.git"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "packages/transfer-engine",
+    "apps/signaling-server",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev -w @droply/web",
+    "dev:server": "npm run dev -w @droply/signaling-server",
+    "build": "npm run build -w @droply/signaling-server && npm run build -w @droply/web",
+    "start": "npm run start -w @droply/signaling-server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "audit:prod": "npm audit --omit=dev --audit-level=high"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
