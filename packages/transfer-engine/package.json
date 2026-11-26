@@ -1,0 +1,20 @@
+{
+  "name": "@droply/transfer-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WebRTC peer connection and chunked, integrity-verified file transfer engine for Droply.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@droply/shared": "0.1.0",
+    "@noble/hashes": "^2.4.0"
+  }
+}
