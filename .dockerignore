@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.github
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+docs
+tests
+**/*.test.ts
+**/*.test.tsx
