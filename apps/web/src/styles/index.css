@@ -1,0 +1,145 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import 'tailwindcss';
+
+/*
+ * Droply design tokens.
+ *
+ * Palette: cool "paper" with deep navy ink and one ultramarine accent. The
+ * accent is the only saturated colour; status colours appear only where they
+ * carry meaning (verified, failed, paused).
+ *
+ * Signature: the "drop" shape — a rounded square with one pointed corner —
+ * used for the drop well, the QR frame and the logo, nowhere else.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-wait: var(--wait);
+
+  --radius-drop: 2rem;
+}
+
+:root {
+  --paper: #f3f5fb;
+  --surface: #ffffff;
+  --sunken: #e8ecf6;
+  --line: #d6dcea;
+  --ink: #121a3a;
+  --muted: #5a6385;
+  --accent: #3a3df0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3e4ff;
+  --ok: #0c8a5f;
+  --bad: #c73a2c;
+  --wait: #a86400;
+  color-scheme: light;
+}
+
+:root.dark {
+  --paper: #0d1430;
+  --surface: #151e42;
+  --sunken: #0a1027;
+  --line: #2a3563;
+  --ink: #e8ecfa;
+  --muted: #9aa3c7;
+  --accent: #8e90ff;
+  --accent-ink: #0d1430;
+  --accent-soft: #23296b;
+  --ok: #3fd19b;
+  --bad: #ff7b6b;
+  --wait: #f2b24c;
+  color-scheme: dark;
+}
+
+/* Accent choices (Settings → Appearance). */
+:root[data-accent='lagoon'] {
+  --accent: #0a7f8c;
+  --accent-soft: #d5f0f2;
+}
+:root.dark[data-accent='lagoon'] {
+  --accent: #4fd3e0;
+  --accent-soft: #10404a;
+}
+:root[data-accent='plum'] {
+  --accent: #8a2fc7;
+  --accent-soft: #f0e2fb;
+}
+:root.dark[data-accent='plum'] {
+  --accent: #c98bff;
+  --accent-soft: #3a1c58;
+}
+:root[data-accent='ember'] {
+  --accent: #c2410c;
+  --accent-soft: #fde5d8;
+}
+:root.dark[data-accent='ember'] {
+  --accent: #ff9a62;
+  --accent-soft: #4a2210;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+@layer components {
+  /* One pointed corner (top-right) — the drop. */
+  .drop-shape {
+    border-radius: var(--radius-drop) 0.375rem var(--radius-drop) var(--radius-drop);
+  }
+
+  .display {
+    font-stretch: 78%;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+    font-variation-settings: 'opsz' 96;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
