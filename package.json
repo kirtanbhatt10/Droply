@@ -25,7 +25,7 @@
     "dev:server": "npm run dev -w @droply/signaling-server",
     "build": "npm run build -w @droply/signaling-server && npm run build -w @droply/web",
     "start": "npm run start -w @droply/signaling-server",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
